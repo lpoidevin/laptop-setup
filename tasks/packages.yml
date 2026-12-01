@@ -1,0 +1,144 @@
+# SPDX-License-Identifier: MIT
+---
+- name: System package management
+  become: true
+  block:
+    - name: Install python3-dnf package
+      ansible.builtin.dnf5:
+        name: python3-dnf
+        state: present
+
+    # - name: Import RPM Fusion key
+    #   ansible.builtin.rpm_key:
+    #     key: https://download1.rpmfusion.org/free/fedora/RPM-GPG-KEY-rpmfusion-free-fedora-2020
+    #     state: present
+
+    - name: Install RPM Fusion free & nonfree repos
+      ansible.builtin.dnf5:
+        name:
+          - "https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts['distribution_version'] }}.noarch.rpm"
+          - "https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts['distribution_version'] }}.noarch.rpm"
+        state: present
+        disable_gpg_check: true
+
+    - name: Enable copr repos
+      community.general.copr:
+        host: copr.fedorainfracloud.org
+        state: enabled
+        name: "{{ item }}"
+      loop:
+        - atim/starship
+
+    - name: Install basic cli tools
+      ansible.builtin.dnf5:
+        name:
+          - curl
+          - rsync
+          - bind-utils
+          - mtr
+          - whois
+          - vim
+          - htop
+        state: present
+
+    - name: Install hardware related packages
+      ansible.builtin.dnf5:
+        name:
+          - akmod-intel-ipu6
+          - akmod-nvidia
+          - xorg-x11-drv-nvidia-cuda
+          # - xorg-x11-drv-nvidia-power
+          - nvtop
+        state: present
+        update_cache: true
+
+    - name: Install development languages and tools
+      ansible.builtin.dnf5:
+        name:
+          - clang
+          - clang-analyzer
+          - clang-tools-extra
+          - golang
+          - gopls
+          - python3
+          # - texlive-scheme-full
+          - texlive-scheme-medium
+        state: present
+
+    - name: Install infra as code tooling
+      ansible.builtin.dnf5:
+        name:
+          - ansible
+          - python3-ansible-lint
+          - opentofu
+        state: present
+
+    - name: Install nix
+      ansible.builtin.dnf5:
+        name:
+          - nix
+          - nix-daemon
+        state: present
+
+    - name: Ensure nix-daemon is enabled and running
+      ansible.builtin.systemd_service:
+        name: nix-daemon
+        enabled: true
+        state: started
+
+    - name: Install utilities
+      ansible.builtin.dnf5:
+        name:
+          - '@virtualization'
+          - gnome-shell-extension-appindicator
+          - pipx
+          - starship
+        state: present
+
+    # - name: Install antivirus (clamav)
+    #   ansible.builtin.dnf5:
+    #     name:
+    #       - clamav
+    #       - clamav-freshclam
+    #       - clamd
+    #     state: present
+
+    - name: Security tools
+      ansible.builtin.dnf5:
+        name:
+          - usbguard
+          - yubikey-manager
+        state: present
+
+    - name: Install fonts
+      ansible.builtin.dnf5:
+        name:
+          - fira-code-fonts
+        state: present
+
+    - name: Install GUI applications
+      ansible.builtin.dnf5:
+        name:
+          - deja-dup
+          - firefox
+          - nextcloud-client
+          - thunderbird
+          - wireshark
+        state: present
+
+- name: User space applications
+  block:
+    - name: Install flatpaks
+      community.general.flatpak:
+        name:
+          - com.bitwarden.desktop
+          - net.nokyan.Resources
+          - com.usebottles.bottles
+          - org.zotero.Zotero
+        state: present
+        remote: flathub
+
+    - name: Install pympress via pipx
+      community.general.pipx:
+        name: pympress
+        state: install

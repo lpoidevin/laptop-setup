@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Downloads a Zed tarball and unpacks it
+  ansible.builtin.unarchive:
+    src: https://cloud.zed.dev/releases/stable/latest/download?asset=zed&arch=x86_64&os=linux
+    dest: "{{ ansible_facts['user_dir'] }}/.local"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_id'] }}"
+    remote_src: true
+
+- name: Create a symbolic link
+  ansible.builtin.file:
+    src: "{{ ansible_facts['user_dir'] }}/.local/zed.app/bin/zed"
+    dest: "{{ ansible_facts['user_dir'] }}/.local/bin/zed"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_id'] }}"
+    state: link
+
+- name: Copy .desktop file
+  ansible.builtin.copy:
+    src: "{{ ansible_facts['user_dir'] }}/.local/zed.app/share/applications/dev.zed.Zed.desktop"
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/applications/dev.zed.Zed.desktop"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_id'] }}"
+    mode: "0644"
+
+- name: Setup Icon param in the .desktop file
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_facts['user_dir'] }}/.local/share/applications/dev.zed.Zed.desktop"
+    regexp: "^Icon="
+    line: Icon={{ ansible_facts['user_dir'] }}/.local/zed.app/share/icons/hicolor/512x512/apps/zed.png
+
+- name: Setup Exec param in the .desktop file
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_facts['user_dir'] }}/.local/share/applications/dev.zed.Zed.desktop"
+    regexp: "^Exec="
+    line: Exec={{ ansible_facts['user_dir'] }}/.local/zed.app/bin/zed

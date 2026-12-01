@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+---
+- name: Laptop setup
+  hosts: all
+  tasks:
+    - name: Install packages
+      ansible.builtin.import_tasks: tasks/packages.yml
+      tags: ["packages"]
+
+    - name: Install Zed editor
+      ansible.builtin.import_tasks: tasks/zed.yml
+      tags: ["zed"]
+
+    - name: Configure home directory structure
+      ansible.builtin.import_tasks: tasks/directories.yml
+      tags: ["dirs"]
+
+    - name: Configure printers
+      ansible.builtin.import_tasks: tasks/printers.yml
+      tags: ["printers"]
+
+    - name: Add user to wireshark group
+      ansible.builtin.user:
+        name: "{{ ansible_facts['user_id'] }}"
+        groups: wireshark
+        append: true
+      become: true

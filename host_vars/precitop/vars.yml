@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+---
+home_dirs:
+  - Projects/imta
+  - Projects/github
+  - Projects/codeberg
+
+printers: "{{ vault_printers }}"
